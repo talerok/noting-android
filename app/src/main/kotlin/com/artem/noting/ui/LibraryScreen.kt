@@ -58,7 +58,7 @@ internal fun LibraryScreen(model: NotebookModel) {
                 if (model.sync.connected) {
                     Action(
                         if (status == SyncStatus.Synced) R.drawable.ic_cloud else R.drawable.ic_sync,
-                        R.string.sync, if (status == SyncStatus.Error) colors.error else colors.primary,
+                        R.string.sync, if (status is SyncStatus.Error) colors.error else colors.primary,
                         model::settings,
                     )
                 }

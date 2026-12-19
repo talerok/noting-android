@@ -1,13 +1,43 @@
 package com.artem.noting
 
 import com.artem.noting.data.sync.DropboxAccount
+import com.artem.noting.data.sync.DropboxHttpException
+import com.artem.noting.domain.ConcurrentEdit
+import com.artem.noting.domain.MissingRemoteNotes
 import com.artem.noting.domain.NoteRepository
+import java.io.IOException
+import java.security.GeneralSecurityException
+import java.time.format.DateTimeParseException
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-enum class SyncStatus { Local, Pending, Running, Synced, Error, Authorizing, InvalidCode }
+sealed interface SyncStatus {
+    data object Local : SyncStatus
+    data object Pending : SyncStatus
+    data object Running : SyncStatus
+    data object Synced : SyncStatus
+    data object Authorizing : SyncStatus
+    data object InvalidCode : SyncStatus
+    data class Error(val message: Int, val httpStatus: Int? = null) : SyncStatus
+}
+
+// Never expose exception messages, response bodies, tokens or note contents to the UI.
+internal fun syncError(error: Exception): SyncStatus.Error = when (error) {
+    is DropboxHttpException -> when {
+        error.status == 401 || error.tokenRequest && error.status == 400 -> SyncStatus.Error(R.string.sync_auth)
+        error.status == 409 -> SyncStatus.Error(R.string.sync_conflict)
+        else -> SyncStatus.Error(R.string.sync_http, error.status)
+    }
+    is ConcurrentEdit -> SyncStatus.Error(R.string.sync_conflict)
+    is MissingRemoteNotes -> SyncStatus.Error(R.string.sync_missing)
+    is GeneralSecurityException -> SyncStatus.Error(R.string.sync_auth)
+    is IOException -> SyncStatus.Error(R.string.sync_network)
+    is IllegalArgumentException, is NoSuchElementException, is DateTimeParseException ->
+        SyncStatus.Error(R.string.sync_format)
+    else -> SyncStatus.Error(R.string.sync_error)
+}
 
 class SyncController(
     private val account: DropboxAccount,
@@ -70,8 +100,8 @@ class SyncController(
             status.value = if (connected) SyncStatus.Synced else SyncStatus.Local
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
-            status.value = if (connected) SyncStatus.Error else SyncStatus.InvalidCode
+        } catch (error: Exception) {
+            status.value = if (connected) syncError(error) else SyncStatus.InvalidCode
         }
     }
 }

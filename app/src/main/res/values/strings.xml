@@ -51,7 +51,13 @@
     <string name="syncing">Syncing…</string>
     <string name="pending">Changes pending</string>
     <string name="synced">Synced at %1$s</string>
-    <string name="sync_error">Sync failed. Check your connection or reconnect Dropbox.</string>
+    <string name="sync_error">Sync interrupted. Try again.</string>
+    <string name="sync_network">Could not reach Dropbox. Check your connection and try again.</string>
+    <string name="sync_auth">Dropbox authorization failed. Reconnect Dropbox.</string>
+    <string name="sync_http">Dropbox returned HTTP %1$d. Try again later.</string>
+    <string name="sync_conflict">Data changed during sync. Sync again.</string>
+    <string name="sync_format">Could not read the Dropbox note index or a note. Check the file format.</string>
+    <string name="sync_missing">Some notes listed in the Dropbox index are missing. Other notes synced.</string>
     <string name="local">On this device only</string>
     <string name="connect">Connect Dropbox</string>
     <string name="disconnect">Disconnect Dropbox</string>

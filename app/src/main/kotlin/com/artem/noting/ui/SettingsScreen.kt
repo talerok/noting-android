@@ -88,12 +88,13 @@ private fun DropboxSettings(sync: SyncController) {
                 Icon(painterResource(R.drawable.ic_cloud), null, tint = colors.primary)
                 Column(Modifier.padding(start = 12.dp)) {
                     Text("Dropbox", fontWeight = FontWeight.Medium)
-                    val description = when (status) {
+                    val description = when (val state = status) {
                         SyncStatus.Running -> stringResource(R.string.syncing)
                         SyncStatus.Synced -> stringResource(
                             R.string.synced, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(sync.lastSuccess)),
                         )
-                        SyncStatus.Error -> stringResource(R.string.sync_error)
+                        is SyncStatus.Error -> state.httpStatus?.let { stringResource(state.message, it) }
+                            ?: stringResource(state.message)
                         SyncStatus.Pending -> stringResource(R.string.pending)
                         else -> stringResource(R.string.local)
                     }

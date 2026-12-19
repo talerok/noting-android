@@ -11,9 +11,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 
+class DropboxHttpException(val status: Int, val tokenRequest: Boolean) : IOException("Dropbox HTTP $status")
+
 internal data class Response(val status: Int, val body: String, val metadata: String?) {
-    fun checkSuccess(): String {
-        if (status !in 200..299) throw IOException("Dropbox HTTP $status")
+    fun checkSuccess(tokenRequest: Boolean = false): String {
+        if (status !in 200..299) throw DropboxHttpException(status, tokenRequest)
         return body
     }
 
@@ -23,7 +25,7 @@ internal data class Response(val status: Int, val body: String, val metadata: St
 
 internal suspend fun post(
     url: String,
-    type: String,
+    type: String?,
     body: String = "",
     bearer: String? = null,
     argument: JsonObject? = null,
@@ -36,7 +38,7 @@ internal suspend fun post(
             instanceFollowRedirects = false
             useCaches = false
             requestMethod = "POST"
-            setRequestProperty("Content-Type", type)
+            type?.let { setRequestProperty("Content-Type", it) }
             bearer?.let { setRequestProperty("Authorization", "Bearer $it") }
             argument?.let { setRequestProperty("Dropbox-API-Arg", it.toString()) }
             if (body.isNotEmpty()) {
@@ -56,47 +58,57 @@ internal suspend fun post(
     }
 }
 
-internal class DropboxFiles(private val token: String) : RemoteNotes {
+internal fun interface DropboxTransport {
+    suspend fun send(url: String, type: String?, body: String, argument: JsonObject?): Response
+}
+
+internal class DropboxFiles(private val transport: DropboxTransport) : RemoteNotes {
+    constructor(token: String) : this(DropboxTransport { url, type, body, argument ->
+        post(url, type, body, token, argument)
+    })
+
+    private val codec = SyncJson()
     private val content = "https://content.dropboxapi.com/2/files"
     private val api = "https://api.dropboxapi.com/2/files"
     private val index = "/Noting/manifest.json"
-    private fun path(id: String) = "/Noting/notes/$id.json"
+    private fun path(id: String) = "/Noting/notes/${codec.remoteId(id)}.json"
 
-    override fun hash(note: Note) = SwiftJson.hash(note)
+    override fun hash(note: Note) = codec.hash(note)
+    override fun matches(note: Note, digest: String) = codec.consistent(note.id) && hash(note) == digest
 
     override suspend fun manifest(): Revision<Manifest>? {
         val file = read(index)
-        if (file != null) return Revision(SwiftJson.manifest(file.value), file.revision)
+        if (file != null) return Revision(codec.manifest(file.value), file.revision)
         for (folder in listOf("/Noting", "/Noting/notes")) {
             val args = buildJsonObject { put("path", folder) }
-            val result = post("$api/create_folder_v2", "application/json", args.toString(), token)
+            val result = transport.send("$api/create_folder_v2", "application/json", args.toString(), null)
             if (!result.conflict("path/conflict/folder")) result.checkSuccess()
         }
         return null
     }
 
     override suspend fun publish(manifest: Manifest, expectedRevision: String?) =
-        write(index, SwiftJson.encode(manifest), expectedRevision)
+        write(index, codec.encode(manifest), expectedRevision)
 
     override suspend fun download(id: String): Revision<Note>? = read(path(id))?.let {
-        Revision(SwiftJson.note(it.value).also { note -> require(note.id == id) }, it.revision)
+        Revision(codec.note(it.value).also { note -> require(note.id == id) }, it.revision)
     }
 
     override suspend fun upload(note: Note, expectedRevision: String?) =
-        write(path(note.id), SwiftJson.encode(note), expectedRevision)
+        write(path(note.id), codec.encode(note), expectedRevision)
 
     override suspend fun delete(id: String, expectedRevision: String) {
         val args = buildJsonObject {
             put("path", path(id))
             put("parent_rev", expectedRevision)
         }
-        val result = post("$api/delete_v2", "application/json", args.toString(), token)
+        val result = transport.send("$api/delete_v2", "application/json", args.toString(), null)
         if (!result.conflict("path_lookup/not_found")) result.checkSuccess()
     }
 
     private suspend fun read(path: String): Revision<String>? {
         val args = buildJsonObject { put("path", path) }
-        val result = post("$content/download", "", bearer = token, argument = args)
+        val result = transport.send("$content/download", null, "", args)
         if (result.conflict("path/not_found")) return null
         val body = result.checkSuccess()
         val rev = Json.parseToJsonElement(checkNotNull(result.metadata)).jsonObject.string("rev")
@@ -114,6 +126,6 @@ internal class DropboxFiles(private val token: String) : RemoteNotes {
                 put("update", revision)
             }
         }
-        post("$content/upload", "application/octet-stream", json, token, args).checkSuccess()
+        transport.send("$content/upload", "application/octet-stream", json, args).checkSuccess()
     }
 }

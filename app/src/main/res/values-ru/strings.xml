@@ -51,7 +51,13 @@
     <string name="syncing">Идёт синхронизация…</string>
     <string name="pending">Ожидание синхронизации</string>
     <string name="synced">Синхронизировано в %1$s</string>
-    <string name="sync_error">Не удалось синхронизировать. Проверьте сеть или подключите Dropbox заново.</string>
+    <string name="sync_error">Синхронизация прервалась. Повторите попытку.</string>
+    <string name="sync_network">Не удалось связаться с Dropbox. Проверьте сеть и повторите попытку.</string>
+    <string name="sync_auth">Ошибка авторизации. Подключите Dropbox заново.</string>
+    <string name="sync_http">Dropbox вернул ошибку HTTP %1$d. Повторите попытку позже.</string>
+    <string name="sync_conflict">Данные изменились во время синхронизации. Запустите её ещё раз.</string>
+    <string name="sync_format">Не удалось прочитать список заметок или заметку в Dropbox. Проверьте формат файлов.</string>
+    <string name="sync_missing">В Dropbox нет некоторых файлов из списка заметок. Остальные заметки синхронизированы.</string>
     <string name="local">Только на этом устройстве</string>
     <string name="connect">Подключить Dropbox</string>
     <string name="disconnect">Отключить Dropbox</string>

@@ -70,7 +70,7 @@ class DropboxAccount(context: Context) {
             fields.joinToString("&", prefix = "client_id=$CLIENT_ID&") { (key, value) ->
                 "$key=" + URLEncoder.encode(value, "UTF-8")
             },
-        ).checkSuccess(),
+        ).checkSuccess(tokenRequest = true),
     ).jsonObject
 
     private fun tokenKey(): SecretKey {

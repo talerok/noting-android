@@ -8,6 +8,8 @@ data class Manifest(
     val deleted: Set<String> = emptySet(),
 )
 
+class MissingRemoteNotes : Exception()
+
 data class Revision<T>(val value: T, val revision: String)
 
 interface RemoteNotes {
@@ -17,6 +19,7 @@ interface RemoteNotes {
     suspend fun upload(note: Note, expectedRevision: String?)
     suspend fun delete(id: String, expectedRevision: String)
     fun hash(note: Note): String
+    fun matches(note: Note, digest: String) = hash(note) == digest
 }
 
 /** Swift-compatible ordering. All writes use the revision that was actually read. */
@@ -28,6 +31,7 @@ class SyncNotes(private val local: NoteRepository, private val remote: RemoteNot
         val deleted = before.deleted.toMutableSet()
         val notes = local.snapshot().associateBy(Note::id)
         val removals = mutableMapOf<String, String>()
+        var missingFiles = false
 
         for (id in notes.keys + hashes.keys) {
             currentCoroutineContext().ensureActive()
@@ -44,7 +48,7 @@ class SyncNotes(private val local: NoteRepository, private val remote: RemoteNot
                     hashes.remove(id)
                     deleted.add(id)
                 }
-                note != null && remote.hash(note) == hashes[id] -> continue
+                note != null && hashes[id]?.let { remote.matches(note, it) } == true -> continue
                 else -> {
                     val file = remote.download(id)
                     val incoming = file?.value
@@ -52,10 +56,12 @@ class SyncNotes(private val local: NoteRepository, private val remote: RemoteNot
                     if (note != null && (incoming == null || note.newerThan(incoming))) {
                         remote.upload(note, file?.revision)
                         hashes[id] = remote.hash(note)
-                    } else {
-                        checkNotNull(incoming) { "Manifest references a missing note" }
+                    } else if (incoming != null) {
                         if (note != incoming && !local.compareAndSet(note, incoming)) throw ConcurrentEdit()
                         hashes[id] = remote.hash(incoming)
+                    } else {
+                        // A stale manifest must not block other notes or erase the missing entry.
+                        missingFiles = true
                     }
                 }
             }
@@ -66,5 +72,6 @@ class SyncNotes(private val local: NoteRepository, private val remote: RemoteNot
             removals[id]?.let { remote.delete(id, it) }
             local.forgetDeletion(id)
         }
+        if (missingFiles) throw MissingRemoteNotes()
     }
 }
