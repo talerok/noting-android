@@ -38,7 +38,10 @@ internal fun EditorScreen(editor: Page.Editor, model: NotebookModel) {
     val busy by model.busy.collectAsStateWithLifecycle()
     val protected = editor.original.locked
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Action(R.drawable.ic_back, R.string.back) { model.home() }
             Spacer(Modifier.weight(1f))
             if (!editor.locked) {
@@ -109,7 +112,7 @@ private fun WritingArea(editor: Page.Editor, model: NotebookModel) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
         BasicTextField(
             state = editor.fields.title, readOnly = busy,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).focusRequester(requester).testTag("title"),
+            modifier = Modifier.fillMaxWidth().focusRequester(requester).testTag("title"),
             textStyle = TextStyle(colors.onSurface, 30.sp, FontWeight.Bold, letterSpacing = (-0.8).sp),
             lineLimits = TextFieldLineLimits.SingleLine, cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
@@ -121,14 +124,15 @@ private fun WritingArea(editor: Page.Editor, model: NotebookModel) {
                 field()
             },
         )
-        Row(Modifier.padding(top = 8.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(timestamp(editor.original.updatedAt, true), fontSize = 13.sp, color = colors.onSurfaceVariant)
+        val metadataStyle = TextStyle(color = colors.onSurfaceVariant, fontSize = 13.sp, lineHeight = 18.sp)
+        Row(Modifier.padding(top = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(timestamp(editor.original.updatedAt, true), style = metadataStyle)
             if (!editor.isNew && editor.error == null) {
                 Spacer(Modifier.width(10.dp))
                 if (!editor.dirty) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.primary)
                 Text(
                     stringResource(if (editor.dirty) R.string.saving else R.string.saved),
-                    Modifier.padding(start = 4.dp), fontSize = 13.sp, color = colors.onSurfaceVariant,
+                    Modifier.padding(start = 4.dp), style = metadataStyle,
                 )
             }
         }

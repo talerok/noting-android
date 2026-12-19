@@ -65,6 +65,7 @@ internal fun LibraryScreen(model: NotebookModel) {
                 Action(R.drawable.ic_gear, R.string.settings, click = model::settings)
             }
             Search(query, focus) { model.focusSearch.value = false }
+            Spacer(Modifier.height(12.dp))
             when {
                 library.loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
                 library.failed -> Text(stringResource(R.string.load_error), color = colors.error)
@@ -73,11 +74,13 @@ internal fun LibraryScreen(model: NotebookModel) {
                     else Text(stringResource(R.string.no_results), color = colors.onSurfaceVariant)
                 }
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 104.dp)) {
-                    if (pinned.isNotEmpty()) item { Section(R.string.pinned) }
+                    if (pinned.isNotEmpty()) item { Section(R.string.pinned, top = 10.dp) }
                     items(pinned, key = Note::id) { note ->
                         NoteRow(note, foldedPaper, Modifier.padding(bottom = 8.dp)) { model.open(note.id) }
                     }
-                    if (recent.isNotEmpty()) item { Section(R.string.recent) }
+                    if (recent.isNotEmpty()) item {
+                        Section(R.string.recent, top = if (pinned.isEmpty()) 10.dp else 22.dp)
+                    }
                     itemsIndexed(recent, key = { _, note -> note.id }) { index, note ->
                         val top = if (index == 0) 20.dp else 0.dp
                         val bottom = if (index == recent.lastIndex) 20.dp else 0.dp
@@ -138,9 +141,9 @@ private fun Search(query: TextFieldState, request: Boolean, consumed: () -> Unit
 }
 
 @Composable
-internal fun Section(label: Int) {
+internal fun Section(label: Int, top: Dp = 22.dp) {
     Text(
-        stringResource(label), Modifier.padding(start = 4.dp, top = 22.dp, bottom = 9.dp),
+        stringResource(label), Modifier.padding(start = 4.dp, top = top, bottom = 9.dp),
         fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.onSurfaceVariant,
     )
 }
