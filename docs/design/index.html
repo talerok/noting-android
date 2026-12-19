@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noting · Android 17</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2367c8a6' d='M5 23 1 8Q0 4 4 3L17 .7Q21 0 22 4L22.2 5H12Q5 5 5 12Z'/%3E%3Cpath fill='%23006853' d='M12 7H26Q31 7 31 12V24L24 31H12Q7 31 7 26V12Q7 7 12 7Z'/%3E%3Cpath stroke='white' stroke-width='2.8' stroke-linecap='round' d='M13.5 19H24.5M19 13.5V24.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="design.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="brand" viewBox="0 0 32 32" stroke="none">
+    <path d="M5 23 1 8Q0 4 4 3L17 .7Q21 0 22 4L22.2 5H12Q5 5 5 12Z" fill="#67C8A6"/>
+    <path d="M12 7H26Q31 7 31 12V24L24 31H12Q7 31 7 26V12Q7 7 12 7Z" fill="var(--primary)"/>
+    <path d="M13.5 19H24.5M19 13.5V24.5" stroke="var(--on-primary)" stroke-width="2.8"/>
+  </symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24">
+    <path d="M17 19H7a5 5 0 0 1-1.6-9.75A6.7 6.7 0 0 1 18.5 9 5.1 5.1 0 0 1 17 19Z"/>
+    <path d="m9 12.5 2 2 4-4.5"/>
+  </symbol>
+  <symbol id="gear" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3.3"/>
+    <path d="m10 2-.7 2.2-2.7 1.6-2.2-.5L2.3 9l1.6 1.7v2.6L2.3 15l2.1 3.7 2.2-.5 2.7 1.6.7 2.2h4l.7-2.2 2.7-1.6 2.2.5 2.1-3.7-1.6-1.7v-2.6L21.7 9l-2.1-3.7-2.2.5-2.7-1.6L14 2Z"/>
+  </symbol>
+  <symbol id="pin" viewBox="0 0 24 24">
+    <g transform="rotate(42 12 12)"><path d="M12 15v7"/><path fill="currentColor" d="M6.5 2h11L16 4v6l3 3v1.5H5V13l3-3V4Z"/></g>
+  </symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24">
+    <rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/>
+  </symbol>
+  <symbol id="note" viewBox="0 0 24 24">
+    <path d="M4 6q0-3 3-3h10q3 0 3 3v9l-6 6H7q-3 0-3-3Zm16 9h-4q-2 0-2 2v4M8 8h8M8 12h5"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M20 12H4m8-8-8 8 8 8"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path stroke-width="3.6" d="M12 5h.01M12 12h.01M12 19h.01"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12Q12-4 22.5 12 12 28 1.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="sync" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-3l2 3m0-5v5h-5m5 4a8 8 0 0 1-14 3l-2-3m0 5v-5h5"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 4V2m0 18v2M4 12H2m18 0h2M6 6 4.5 4.5M18 18l1.5 1.5M18 6l1.5-1.5M6 18l-1.5 1.5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 10 10Q11 14 11 3Z"/></symbol>
+  <symbol id="contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3v18a9 9 0 1 0 0-18Z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+  <symbol id="status" viewBox="0 0 60 16" fill="currentColor" stroke="none">
+    <path d="M0 5Q8-1 16 5L8 15Z M20 15 33 2V15Z M44 5h11v7H44Z"/>
+    <rect x="42" y="3" width="15" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <path d="M59 7v3" stroke="currentColor"/>
+  </symbol>
+  <symbol id="spark" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 0Q12 12 24 12 12 12 12 24 12 12 0 12 12 12 12 0Z"/></symbol>
+</svg>
+<header>
+  <h1><svg><use href="#brand"/></svg> Noting <span>Android 17</span></h1>
+  <fieldset aria-label="Тема макетов">
+    <label><input type="radio" name="theme" id="mixed" checked><svg><use href="#contrast"/></svg> Обе</label>
+    <label><input type="radio" name="theme" id="light"><svg><use href="#sun"/></svg> Светлая</label>
+    <label><input type="radio" name="theme" id="dark"><svg><use href="#moon"/></svg> Тёмная</label>
+  </fieldset>
+</header>
+<main>
+  <figure>
+    <figcaption>Заметки</figcaption>
+    <article>
+      <div class="status">10:24<svg><use href="#status"/></svg></div>
+      <div class="toolbar home">
+        <h2><svg><use href="#brand"/></svg> Noting</h2>
+        <svg class="active"><use href="#cloud"/></svg><svg><use href="#gear"/></svg>
+      </div>
+      <div class="search"><svg><use href="#search"/></svg>Поиск по заметкам</div>
+      <h3>Закреплённые</h3>
+      <section class="pinned">
+        <h4>Поездка в Киото<svg><use href="#pin"/></svg></h4>
+        <p>Поймать первый поезд до Арасиямы. От станции идти вдоль реки до моста…</p>
+        <time>9:42</time>
+      </section>
+      <h3>Недавние</h3>
+      <section class="list">
+        <div><h4>Книжный клуб <time>10:16</time></h4><p>К пятнице прочитать «Сад вечерних туманов»</p></div>
+        <div><h4>Документы <time>Вчера</time></h4><p class="locked"><svg><use href="#lock"/></svg> Под паролем</p></div>
+        <div><h4>Плёнка на проявку <time>17 дек.</time></h4><p>Две катушки Portra 400 и одна чёрно-белая</p></div>
+        <div><h4>Идеи для кухни <time>15 дек.</time></h4><p>Заказать образцы шпона и ручки из латуни</p></div>
+      </section>
+      <div class="fab"><svg><use href="#plus"/></svg>Заметка</div>
+    </article>
+  </figure>
+  <figure>
+    <figcaption>Редактор</figcaption>
+    <article class="dark">
+      <div class="status">10:24<svg><use href="#status"/></svg></div>
+      <div class="toolbar"><svg><use href="#arrow"/></svg><svg class="active"><use href="#pin"/></svg><svg><use href="#lock"/></svg><svg><use href="#menu"/></svg></div>
+      <section class="editor">
+        <h2>Поездка в Киото</h2>
+        <div class="metadata"><time>19 декабря, 9:42</time> · <svg><use href="#check"/></svg> Сохранено</div>
+        <p>Поймать первый поезд до Арасиямы. От станции идти вдоль реки до моста Тогэцукё, потом свернуть в сторону бамбуковой рощи.</p>
+        <p>На обратном пути зайти за керамикой. Мастерская открывается в одиннадцать.</p>
+        <p>Взять с собой<br>• камеру и запасную плёнку<br>• термос с чаем<br>• альбом для набросков</p>
+        <p>Вечером встретиться с Мишей у входа в сад. Уточнить время.</p>
+      </section>
+    </article>
+  </figure>
+  <figure>
+    <figcaption>Виджет на рабочем столе</figcaption>
+    <article class="launcher">
+      <svg class="wallpaper" viewBox="0 0 390 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2=".05" y2="1">
+            <stop stop-color="#98b9c9"/><stop offset=".39" stop-color="#ffe4c5"/><stop offset=".62" stop-color="#ffac85"/>
+          </linearGradient>
+          <linearGradient id="water" x2="0" y2="1">
+            <stop stop-color="#ffbf90"/><stop offset=".47" stop-color="#b6c8bd"/><stop offset="1" stop-color="#456c76"/>
+          </linearGradient>
+          <linearGradient id="hill" x2=".12" y2="1"><stop stop-color="#538e8b"/><stop offset="1" stop-color="#9ab0a6"/></linearGradient>
+          <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+        </defs>
+        <path fill="url(#sky)" d="M0 0H390V820H0Z"/>
+        <circle fill="#fff6d5" cx="265" cy="378" r="50"/>
+        <path fill="#daa58e" d="M0 471Q45 411 98 448C143 469 159 440 201 437S246 421 286 424Q330 430 390 409V579H0Z"/>
+        <path fill="#a29690" d="M0 400C39 402 63 439 101 447S167 504 218 469Q321 451 390 397V551H0Z"/>
+        <path fill="url(#hill)" d="M0 371C65 385 70 495 132 496S184 521 236 496Q282 466 303 469C346 460 352 426 390 420V539H0Z"/>
+        <path fill="url(#water)" d="M0 522H390V820H0Z"/>
+        <path fill="#ffe1aa" d="M228 522H322L258 527 303 531 256 536 302 537 227 544 292 547 262 551 298 554 233 556 272 559 236 560 262 564 239 561 204 560 247 553 235 551 263 548 216 545 258 539 206 534 245 531 208 526Z"/>
+        <path fill="#346463" d="M390 454C370 455 360 485 322 486C279 490 282 506 231 506Q208 506 174 522L390 524Z"/>
+        <path fill="#1e504e" d="M0 418C61 473 57 505 127 523T211 551L0 554Z"/>
+        <path fill="#183f42" d="M390 475Q360 480 356 524T284 580C267 583 247 585 210 611L390 607Z"/>
+        <path fill="#102f32" d="M0 561C26 567 59 587 79 609S98 643 155 654Q196 658 236 690L0 693Z"/>
+        <path fill="#0e262b" d="M390 579Q368 590 355 640T281 720Q201 742 178 820H390Z"/>
+        <path stroke="#fff7d9" stroke-width="1.4" d="M125 573h45m-26 5h52m-37 18h32m59 37h43m-20 7h15m-179 64h53m-28 9h64"/>
+        <path stroke="#473c36" stroke-width="1.5" d="M62 352q8-2 15 5 6-10 14-10m4-15q5-1 10 3 4-6 10-6m-2 43q5-1 8 2 4-5 8-5"/>
+        <path filter="url(#grain)" opacity=".16" d="M0 0H390V820H0Z"/>
+      </svg>
+      <div class="status">10:24<svg><use href="#status"/></svg></div>
+      <section class="widget">
+        <div class="widget-head"><h2><svg><use href="#brand"/></svg>Noting</h2><svg><use href="#search"/></svg><span><svg><use href="#plus"/></svg></span></div>
+        <div class="widget-item"><svg class="active"><use href="#pin"/></svg>Поездка в Киото</div>
+        <div class="widget-item"><svg><use href="#note"/></svg>Книжный клуб</div>
+      </section>
+      <section class="widget compact">
+        <div class="widget-head"><h2><svg><use href="#brand"/></svg>Noting</h2><svg><use href="#search"/></svg><span><svg><use href="#plus"/></svg></span></div>
+      </section>
+    </article>
+  </figure>
+  <figure>
+    <figcaption>Настройки</figcaption>
+    <article>
+      <div class="status">10:24<svg><use href="#status"/></svg></div>
+      <div class="toolbar"><svg><use href="#arrow"/></svg></div>
+      <h2>Настройки</h2>
+      <h3>Оформление</h3>
+      <section class="theme-options">
+        <div class="selected"><svg><use href="#contrast"/></svg>Системное</div>
+        <div><svg><use href="#sun"/></svg>Светлое</div>
+        <div><svg><use href="#moon"/></svg>Тёмное</div>
+      </section>
+      <h3>Синхронизация</h3>
+      <section class="list settings">
+        <div><svg class="active"><use href="#cloud"/></svg><div><h4>Dropbox</h4><p>Синхронизировано в 10:17</p></div></div>
+        <div class="active"><svg><use href="#sync"/></svg>Синхронизировать</div>
+        <div class="disconnect">Отключить Dropbox</div>
+      </section>
+    </article>
+  </figure>
+  <figure>
+    <figcaption>Защищённая заметка</figcaption>
+    <article class="dark">
+      <div class="status">10:24<svg><use href="#status"/></svg></div>
+      <div class="toolbar"><svg><use href="#arrow"/></svg><svg><use href="#menu"/></svg></div>
+      <section class="center">
+        <div class="art"><svg><use href="#lock"/></svg><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg></div>
+        <h2>Документы</h2>
+        <p>Введите пароль, чтобы открыть заметку.</p>
+        <div class="password">Пароль<svg><use href="#eye"/></svg></div>
+        <div class="open">Открыть</div>
+      </section>
+    </article>
+  </figure>
+  <figure>
+    <figcaption>Первый запуск</figcaption>
+    <article>
+      <div class="status">10:24<svg><use href="#status"/></svg></div>
+      <div class="toolbar home"><h2><svg><use href="#brand"/></svg> Noting</h2><svg><use href="#gear"/></svg></div>
+      <div class="search"><svg><use href="#search"/></svg>Поиск по заметкам</div>
+      <section class="center">
+        <div class="art empty"><svg><use href="#brand"/></svg><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg></div>
+        <h2>Пока нет заметок</h2>
+        <p>Нажмите «+ Заметка», чтобы<br> создать первую.</p>
+      </section>
+      <div class="fab"><svg><use href="#plus"/></svg>Заметка</div>
+    </article>
+  </figure>
+</main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<resources>
+    <color name="paper">#F6F7F2</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="field">#E8ECE5</color>
+    <color name="ink">#172722</color>
+    <color name="secondary">#52645D</color>
+    <color name="outline">#DFE5DC</color>
+    <color name="primary">#006853</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="pinned">#C9F2DF</color>
+    <color name="on_pinned">#104F40</color>
+    <color name="fold">#91DABC</color>
+</resources>
